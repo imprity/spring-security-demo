@@ -16,6 +16,9 @@ public class CustomUserDetailsService implements UserDetailsService {
 
     @Override
     public UserDetails loadUserByUsername(String username) {
+        // TEST TEST TEST TEST TEST
+        System.out.println("======= WENT TO DB =======");
+        // TEST TEST TEST TEST TEST
         Member member = memberRepository.findByEmail(username).orElseThrow();
         return new CustomUserDetails(member);
     }

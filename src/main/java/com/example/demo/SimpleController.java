@@ -16,8 +16,7 @@ public class SimpleController {
     }
 
     @GetMapping("/private")
-    public String privateApi(Authentication authentication) {
-        String userEmail = (String) authentication.getPrincipal();
-        return "hello userEmail=" + userEmail;
+    public String privateApi(@AuthenticationPrincipal CustomUserDetails userDetails) {
+        return "hello userEmail=" + userDetails.getUsername();
     }
 }

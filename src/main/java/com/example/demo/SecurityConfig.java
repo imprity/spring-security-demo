@@ -3,10 +3,14 @@ package com.example.demo;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.ProviderManager;
+import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
@@ -28,7 +32,7 @@ public class SecurityConfig {
                 .sessionManagement(session -> session
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/public", "/join", "/").permitAll()
+                        .requestMatchers("/auth/signup", "/auth/login", "/").permitAll()
                         .requestMatchers("/private").hasRole("ADMIN")
                         .anyRequest().authenticated())
                 // 여기!
@@ -44,5 +48,16 @@ public class SecurityConfig {
     @Bean
     public BCryptPasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
+    }
+
+    @Bean
+    public AuthenticationManager authenticationManager(
+        CustomUserDetailsService userDetailsService, PasswordEncoder passwordEncoder) {
+
+      DaoAuthenticationProvider authenticationProvider =
+          new DaoAuthenticationProvider(userDetailsService);
+      authenticationProvider.setPasswordEncoder(passwordEncoder);
+
+      return new ProviderManager(authenticationProvider);
     }
 }
